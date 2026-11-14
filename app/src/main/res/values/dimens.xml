@@ -7,7 +7,7 @@
 
     <dimen name="header_height"> 64dp </dimen>
     <dimen name="input_height"> 52dp </dimen>
-    <dimen name="pill_button_wdith"> 200dp </dimen>
+    <dimen name="pill_button_width"> 200dp </dimen>
     <dimen name="pill_button_height"> 54dp </dimen>
 
     <dimen name="cover_width_small"> 68dp </dimen>

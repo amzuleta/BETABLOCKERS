@@ -37,7 +37,7 @@
         android:id="@+id/btn_go_to_signup"
         style="@style/BookMarked.PillButton"
         android:layout_marginTop="16dp"
-        android:text="@string/sing_up"/>
+        android:text="@string/sign_up"/>
     
     <Space
         android:layout_width="match_parent"

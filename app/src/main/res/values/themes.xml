@@ -53,7 +53,7 @@
     </style>
 
     <style name="BookMarked.PillButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
-        <item name="android:layout_width">@dimen/pill_button_wdith</item>
+        <item name="android:layout_width">@dimen/pill_button_width</item>
         <item name="android:layout_height">@dimen/pill_button_height</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textSize">18sp</item>

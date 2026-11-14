@@ -35,6 +35,7 @@
             android:background="@android:color/transparent"
             android:hint="@string/search_hint"
             android:imeOptions="actionSearch"
+            android:importantForAccessibility="yes"
             android:inputType="text"
             android:maxLines="1"
             android:textColor="@color/text_on_light"

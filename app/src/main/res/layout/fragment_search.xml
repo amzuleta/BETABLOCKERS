@@ -8,76 +8,92 @@
     android:orientation="vertical">
 
 
-    <LinearLayout
+    <TextView
+        style="@style/BookMarked.Header"
+        android:text="@string/nav_search"/>
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginStart="26dp"
-        android:layout_marginTop="34dp"
-        android:layout_marginEnd="26dp"
-        android:background="@drawable/bg_input"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingEnd="12dp">
+        android:layout_height="match_parent">
 
-        <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_search"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <EditText
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:id="@+id/et_search"
-            android:layout_weight="1"
-            android:autofillHints=""
-            android:background="@android:color/transparent"
-            android:hint="@string/search_hint"
-            android:imeOptions="actionSearch"
-            android:importantForAccessibility="yes"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/text_on_light"
-            android:textSize="20sp"/>
-    </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginStart="26dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginEnd="26dp"
+                android:background="@drawable/bg_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="12dp">
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/toggle_search_type"
-        android:layout_marginStart="26dp"
-        android:layout_marginTop="28dp"
-        android:layout_marginEnd="26dp"
-        app:checkedButton="@+id/btn_search_books"
-        app:selectionRequired="true"
-        app:singleSelection="true">
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"/>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_search_books"
-            style="@style/BookMarked.ToggleButton"
-            android:layout_marginEnd="20dp"
-            android:text="@string/books"
-            android:textSize="20sp"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_search_clubs"
-            style="@style/BookMarked.ToggleButton"
-            android:layout_marginEnd="20dp"
-            android:text="@string/clubs"
-            android:textSize="20sp"/>
+                <EditText
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:id="@+id/et_search"
+                    android:layout_weight="1"
+                    android:autofillHints=""
+                    android:background="@android:color/transparent"
+                    android:hint="@string/search_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAccessibility="yes"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="@color/text_on_light"
+                    android:textSize="20sp"/>
+            </LinearLayout>
 
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/toggle_search_type"
+                android:layout_marginStart="26dp"
+                android:layout_marginTop="28dp"
+                android:layout_marginEnd="26dp"
+                app:checkedButton="@+id/btn_search_books"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:id="@+id/rv_search_results"
-        android:clipToPadding="false"
-        android:paddingStart="26dp"
-        android:paddingTop="30dp"
-        android:paddingEnd="26dp"
-        android:paddingBottom="16dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:itemCount="3"
-        tools:listitem="@layout/item_search_book"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_search_books"
+                    style="@style/BookMarked.ToggleButton"
+                    android:layout_marginEnd="20dp"
+                    android:text="@string/books"
+                    android:textSize="20sp"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_search_clubs"
+                    style="@style/BookMarked.ToggleButton"
+                    android:layout_marginEnd="20dp"
+                    android:text="@string/clubs"
+                    android:textSize="20sp"/>
+
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/rv_search_results"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="26dp"
+                android:paddingTop="30dp"
+                android:paddingEnd="26dp"
+                android:paddingBottom="16dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="3"
+                tools:listitem="@layout/item_search_book"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

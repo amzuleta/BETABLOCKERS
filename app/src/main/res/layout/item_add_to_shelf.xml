@@ -7,11 +7,10 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/cover_height_grid"
-        android:id="@+id/title_add_to_shelf"
+        android:id="@+id/layout_add_to_shelf"
         android:background="@drawable/bg_add_tile"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?selectableItemBackground"
+        android:clickable="false"
+        android:focusable="false"
         android:gravity="center"
         android:orientation="vertical">
 

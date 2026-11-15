@@ -26,10 +26,16 @@
     <string name="day_streak">Day\nStreak</string>
     <string name="day_streak_one_line">Day Streak</string>
     <string name="reading_goal">Reading Goal: %1$d books</string>
+    <string name="no_reading_goal">Hey! You have not set any reading goals yet.</string>
+    <string name="set_goal_action">Set reading goals here</string>
     <string name="books_read">%1$d books read</string>
     <string name="currently_reading">Currently Reading</string>
+    <string name="no_current_reads">You have no current reads.</string>
+    <string name="go_to_search">Go to Search</string>
     <string name="chapter_number">Chapter %1$d</string>
     <string name="my_book_club_updates">My Book Club Updates</string>
+    <string name="welcome_community_notification">Welcome to BookMarked\'s community! Start by joining book clubs and adding books to your shelf.</string>
+    <string name="club_update_desc">Club Update Icon</string>
 
     <!-- Bookshelf -->
     <string name="my_bookshelf">My Bookshelf</string>
@@ -62,6 +68,13 @@
     <string name="books_ive_completed">Books I\'ve Completed</string>
     <string name="see_all">See all</string>
     <string name="achievements">Achievements</string>
+    <string name="logout">Logout</string>
+    <string name="deadline_label">Deadline: %1$s</string>
+    <string name="set_reading_goal">Set Reading Goal</string>
+    <string name="how_many_books">How many books do you want to read?</string>
+    <string name="by_when">By when?</string>
+    <string name="select_deadline">Select Deadline</string>
+    <string name="goal_updated">Goal updated!</string>
 
     <!-- bottom nav -->
     <string name="nav_home">Home</string>

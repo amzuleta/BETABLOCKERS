@@ -9,6 +9,7 @@
 
     <TextView
         style="@style/BookMarked.Header"
+        android:id="@+id/tv_profile_header"
         android:text="@string/my_profile"/>
 
     <androidx.core.widget.NestedScrollView
@@ -29,7 +30,9 @@
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingTop="6dp"
-                android:paddingBottom="10dp">
+                android:paddingBottom="10dp"
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -150,6 +153,15 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:itemCount="2"
                 tools:listitem="@layout/item_achievement"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_logout"
+                style="@style/BookMarked.PillButton"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="40dp"
+                android:backgroundTint="@color/accent_blue"
+                android:text="@string/logout" />
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

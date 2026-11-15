@@ -1,17 +1,106 @@
 package com.example.betablockers;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClubsFragment extends Fragment {
+
+    private AppDatabase db;
+    private CommentAdapter commentAdapter;
+    private MemberAdapter memberAdapter;
+    private int currentClubId = -1;
+    private String currentUsername;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_club, container, false);
+        View view = inflater.inflate(R.layout.fragment_club, container, false);
+
+        db = AppDatabase.getInstance(requireContext());
+        SharedPreferences prefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        currentUsername = prefs.getString("username", "Anonymous");
+
+        setupUI(view);
+        loadClubData(view);
+
+        return view;
+    }
+
+    private void setupUI(View view) {
+        RecyclerView rvMembers = view.findViewById(R.id.rv_club_members);
+        memberAdapter = new MemberAdapter();
+        rvMembers.setAdapter(memberAdapter);
+
+        RecyclerView rvComments = view.findViewById(R.id.rv_club_comments);
+        commentAdapter = new CommentAdapter();
+        rvComments.setAdapter(commentAdapter);
+
+        EditText etComment = view.findViewById(R.id.et_club_comment);
+        ImageButton btnSend = view.findViewById(R.id.btn_club_send_comment);
+
+        btnSend.setOnClickListener(v -> {
+            String body = etComment.getText().toString().trim();
+            if (!body.isEmpty() && currentClubId != -1) {
+                Comment comment = new Comment(currentClubId, currentUsername, body, System.currentTimeMillis());
+                db.clubDao().insertComment(comment);
+                etComment.setText("");
+                refreshComments();
+            }
+        });
+    }
+
+    private void loadClubData(View view) {
+        List<Club> clubs = db.clubDao().getAllClubs();
+        if (clubs.isEmpty()) {
+            // Seed data for demo
+            Club seedClub = new Club("Harry Potter Lovers", "Harry Potter and the Chamber of Secrets", "J.K. Rowling", "cover_hp_2", 8, "Chapter 14");
+            db.clubDao().insert(seedClub);
+            clubs = db.clubDao().getAllClubs();
+        }
+
+        if (!clubs.isEmpty()) {
+            Club club = clubs.get(0);
+            currentClubId = club.id;
+
+            ((TextView) view.findViewById(R.id.tv_club_name)).setText(club.name);
+            String subtitle = getString(R.string.club_subtitle, club.memberCount);
+            ((TextView) view.findViewById(R.id.tv_club_subtitle)).setText(subtitle);
+            ((TextView) view.findViewById(R.id.tv_club_book_title)).setText(club.currentlyReadingTitle);
+            ((TextView) view.findViewById(R.id.tv_club_book_author)).setText(club.currentlyReadingAuthor);
+            ((TextView) view.findViewById(R.id.tv_club_chapter_tag)).setText(club.currentChapter);
+
+            // Mock members
+            List<String> members = new ArrayList<>();
+            members.add("Ana");
+            members.add("Bob");
+            members.add("Charlie");
+            members.add("Diana");
+            members.add("Ethan");
+            memberAdapter.setMembers(members);
+
+            refreshComments();
+        }
+    }
+
+    private void refreshComments() {
+        if (currentClubId != -1) {
+            List<Comment> comments = db.clubDao().getCommentsForClub(currentClubId);
+            commentAdapter.setComments(comments);
+        }
     }
 }

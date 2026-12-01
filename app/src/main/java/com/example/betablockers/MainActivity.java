@@ -55,4 +55,13 @@ public class MainActivity extends AppCompatActivity {
                     .commit();
         }
     }
+
+    public void navigateToSearch(boolean showClubs) {
+        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        bottomNav.setSelectedItemId(R.id.nav_search);
+        
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, SearchFragment.newInstance(showClubs))
+                .commit();
+    }
 }

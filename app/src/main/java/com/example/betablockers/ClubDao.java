@@ -21,4 +21,13 @@ public interface ClubDao {
 
     @Query("SELECT * FROM comments WHERE clubId = :clubId ORDER BY timestamp ASC")
     List<Comment> getCommentsForClub(int clubId);
+
+    @Query("SELECT COUNT(*) FROM comments WHERE author = :username")
+    int getCommentCountByUser(String username);
+
+    @Query("DELETE FROM clubs")
+    void deleteAll();
+
+    @androidx.room.Delete
+    void delete(Club club);
 }

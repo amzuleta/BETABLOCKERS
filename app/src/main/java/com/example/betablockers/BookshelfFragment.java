@@ -8,8 +8,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.Toast;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import java.util.List;
@@ -35,6 +37,8 @@ public class BookshelfFragment extends Fragment {
 
         adapter = new BookshelfAdapter();
         rvBookshelf.setAdapter(adapter);
+
+        adapter.setOnBookClickListener(this::showBookOptionsDialog);
 
         // When "add to bookshelf" is clicked, navigate to search page
         adapter.setOnAddClickListener(() -> {
@@ -68,8 +72,66 @@ public class BookshelfFragment extends Fragment {
 
     private void loadBooks() {
         if (currentUsername != null) {
-            List<Book> books = db.bookDao().getBooksByStatus(currentUsername, currentStatus);
-            adapter.setBooks(books);
+            new Thread(() -> {
+                List<Book> books = db.bookDao().getBooksByStatus(currentUsername, currentStatus);
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> adapter.setBooks(books));
+                }
+            }).start();
         }
+    }
+
+    private void showBookOptionsDialog(Book book) {
+        String[] options = {"Mark as Finished", "Mark as DNF", "Remove from Library"};
+        new AlertDialog.Builder(requireContext())
+                .setTitle(book.title)
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0: // Finished
+                            updateBookStatus(book, "COMPLETED");
+                            break;
+                        case 1: // DNF
+                            updateBookStatus(book, "DNF");
+                            break;
+                        case 2: // Remove
+                            removeBook(book);
+                            break;
+                    }
+                })
+                .show();
+    }
+
+    private void updateBookStatus(Book book, String newStatus) {
+        new Thread(() -> {
+            book.status = newStatus;
+            db.bookDao().update(book);
+
+            if ("COMPLETED".equals(newStatus)) {
+                User user = db.userDao().findByUsername(currentUsername);
+                if (user != null) {
+                    user.streak++;
+                    db.userDao().update(user);
+                }
+            }
+
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    loadBooks();
+                    Toast.makeText(getContext(), "Moved to " + newStatus, Toast.LENGTH_SHORT).show();
+                });
+            }
+        }).start();
+    }
+
+    private void removeBook(Book book) {
+        new Thread(() -> {
+            db.bookDao().delete(book);
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    loadBooks();
+                    Toast.makeText(getContext(), "Removed from library", Toast.LENGTH_SHORT).show();
+                });
+            }
+        }).start();
     }
 }

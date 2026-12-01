@@ -65,16 +65,31 @@ public class ClubsFragment extends Fragment {
     }
 
     private void loadClubData(View view) {
-        List<Club> clubs = db.clubDao().getAllClubs();
-        if (clubs.isEmpty()) {
-            // Seed data for demo
-            Club seedClub = new Club("Harry Potter Lovers", "Harry Potter and the Chamber of Secrets", "J.K. Rowling", "cover_hp_2", 8, "Chapter 14");
-            db.clubDao().insert(seedClub);
-            clubs = db.clubDao().getAllClubs();
-        }
+        View layoutNoClubs = view.findViewById(R.id.layout_no_clubs);
+        View scrollDetails = view.findViewById(R.id.scroll_club_details);
+        View layoutHeader = view.findViewById(R.id.layout_club_header);
 
-        if (!clubs.isEmpty()) {
-            Club club = clubs.get(0);
+        // List<Club> clubs = db.clubDao().getAllClubs();
+        
+        // FOR DEMO: Let's assume the user hasn't joined any clubs if the DB is empty.
+        // We clear the DB on startup or via version bump to ensure empty state.
+        List<Club> joinedClubs = db.clubDao().getAllClubs();
+        
+        if (joinedClubs.isEmpty()) {
+            layoutNoClubs.setVisibility(View.VISIBLE);
+            scrollDetails.setVisibility(View.GONE);
+            // layoutHeader is now inside scrollDetails, so this visibility call is redundant but safe
+            
+            view.findViewById(R.id.btn_find_clubs).setOnClickListener(v -> {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).navigateToSearch(true);
+                }
+            });
+        } else {
+            layoutNoClubs.setVisibility(View.GONE);
+            scrollDetails.setVisibility(View.VISIBLE);
+
+            Club club = joinedClubs.get(0);
             currentClubId = club.id;
 
             ((TextView) view.findViewById(R.id.tv_club_name)).setText(club.name);
@@ -83,6 +98,22 @@ public class ClubsFragment extends Fragment {
             ((TextView) view.findViewById(R.id.tv_club_book_title)).setText(club.currentlyReadingTitle);
             ((TextView) view.findViewById(R.id.tv_club_book_author)).setText(club.currentlyReadingAuthor);
             ((TextView) view.findViewById(R.id.tv_club_chapter_tag)).setText(club.currentChapter);
+
+            ImageView ivCover = view.findViewById(R.id.tv_club_book_cover);
+            int resId = getResources().getIdentifier(club.currentlyReadingCover, "drawable", requireContext().getPackageName());
+            ivCover.setImageResource(resId != 0 ? resId : R.drawable.bg_cover_placeholder);
+
+            view.findViewById(R.id.btn_leave_club).setOnClickListener(v -> {
+                new Thread(() -> {
+                    db.clubDao().delete(club);
+                    if (getActivity() != null) {
+                        getActivity().runOnUiThread(() -> {
+                            Toast.makeText(getContext(), "Left " + club.name, Toast.LENGTH_SHORT).show();
+                            loadClubData(view);
+                        });
+                    }
+                }).start();
+            });
 
             // Mock members
             List<String> members = new ArrayList<>();

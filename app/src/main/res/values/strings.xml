@@ -60,7 +60,7 @@
     <string name="clubs">Clubs</string>
     <string name="add_to_shelf">Add to shelf</string>
     <string name="join_club">Join Club</string>
-    <string name="member_count">%1$d Members</string>
+    <string name="members_count">%1$d Members</string>
     <string name="current_book">Current Book</string>
 
     <!-- profile -->
@@ -82,4 +82,8 @@
     <string name="nav_clubs">Clubs</string>
     <string name="nav_search">Search</string>
     <string name="nav_profile">Profile</string>
+    <string name="join">Join</string>
+    <string name="add">Add</string>
+    <string name="leave_club">Leave Club</string>
+    <string name="club_reading_format">%1$s - %2$s</string>
 </resources>

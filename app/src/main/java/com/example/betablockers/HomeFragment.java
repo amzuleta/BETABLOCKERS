@@ -14,6 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -42,6 +43,15 @@ public class HomeFragment extends Fragment {
         TextView tvStreak = view.findViewById(R.id.tv_home_streak);
         View layoutStreak = (View) tvStreak.getParent();
 
+        // Currently Reading Views
+        View layoutNoReads = view.findViewById(R.id.layout_no_reads);
+        View layoutCurrentBook = view.findViewById(R.id.layout_current_book);
+        android.widget.ImageView ivCurrentCover = view.findViewById(R.id.iv_home_current_cover);
+        TextView tvCurrentTitle = view.findViewById(R.id.tv_home_current_title);
+        TextView tvCurrentAuthor = view.findViewById(R.id.tv_home_current_author);
+        LinearProgressIndicator progressChapter = view.findViewById(R.id.progress_home_chapter);
+        TextView tvCurrentChapter = view.findViewById(R.id.tv_home_current_chapter);
+
         SharedPreferences prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         String username = prefs.getString("username", "User");
 
@@ -51,9 +61,43 @@ public class HomeFragment extends Fragment {
         new Thread(() -> {
             currentUser = db.userDao().findByUsername(username);
             int booksRead = db.bookDao().getBooksByStatus(username, "COMPLETED").size();
+            List<Book> readingBooks = db.bookDao().getBooksByStatus(username, "READING");
+            
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> {
                     updateGoalUI(tvGoalTitle, tvSetGoalAction, progressGoal, tvBooksRead, booksRead);
+                    
+                    if (!readingBooks.isEmpty()) {
+                        Book currentBook = readingBooks.get(0);
+                        layoutNoReads.setVisibility(View.GONE);
+                        layoutCurrentBook.setVisibility(View.VISIBLE);
+                        tvCurrentTitle.setText(currentBook.title);
+                        tvCurrentAuthor.setText(currentBook.author);
+                        
+                        // Mock progress for "started" book
+                        progressChapter.setMax(100);
+                        progressChapter.setProgress(15); 
+                        tvCurrentChapter.setText(getString(R.string.chapter_number, 2));
+
+                        if (currentBook.coverResource != null) {
+                            if (currentBook.coverResource.startsWith("http")) {
+                                Glide.with(this)
+                                        .load(currentBook.coverResource)
+                                        .placeholder(R.drawable.bg_cover_placeholder)
+                                        .error(R.drawable.bg_cover_placeholder)
+                                        .into(ivCurrentCover);
+                            } else {
+                                int resId = getResources().getIdentifier(currentBook.coverResource, "drawable", requireContext().getPackageName());
+                                ivCurrentCover.setImageResource(resId != 0 ? resId : R.drawable.bg_cover_placeholder);
+                            }
+                        } else {
+                            ivCurrentCover.setImageResource(R.drawable.bg_cover_placeholder);
+                        }
+                    } else {
+                        layoutNoReads.setVisibility(View.VISIBLE);
+                        layoutCurrentBook.setVisibility(View.GONE);
+                    }
+
                     if (currentUser != null && currentUser.streak > 0) {
                         layoutStreak.setVisibility(View.VISIBLE);
                         tvStreak.setText(String.valueOf(currentUser.streak));
@@ -75,9 +119,8 @@ public class HomeFragment extends Fragment {
 
         if (btnSearch != null) {
             btnSearch.setOnClickListener(v -> {
-                BottomNavigationView bottomNav = getActivity().findViewById(R.id.bottom_nav);
-                if (bottomNav != null) {
-                    bottomNav.setSelectedItemId(R.id.nav_search);
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).navigateToSearch(false);
                 }
             });
         }

@@ -11,19 +11,27 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
 
+    private BottomNavigationView bottomNav;
+    private Bundle pendingArgs;
+
+    public void navigateTo(int navItemId, Bundle args) {
+        pendingArgs = args;
+        bottomNav.setSelectedItemId(navItemId);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(item -> {
             Fragment selectedFragment = null;
             int itemId = item.getItemId();
@@ -41,6 +49,10 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (selectedFragment != null) {
+                if (pendingArgs != null) {
+                    selectedFragment.setArguments(pendingArgs);
+                    pendingArgs = null;
+                }
                 getSupportFragmentManager().beginTransaction()
                         .replace(R.id.fragment_container, selectedFragment)
                         .commit();
@@ -48,7 +60,6 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        // Set default fragment
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, new HomeFragment())
@@ -57,11 +68,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void navigateToSearch(boolean showClubs) {
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
-        bottomNav.setSelectedItemId(R.id.nav_search);
-        
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, SearchFragment.newInstance(showClubs))
-                .commit();
+        Bundle args = new Bundle();
+        args.putBoolean(SearchFragment.ARG_SHOW_CLUBS, showClubs);
+        navigateTo(R.id.nav_search, args);
     }
 }

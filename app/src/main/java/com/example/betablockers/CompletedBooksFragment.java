@@ -10,9 +10,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
-import java.util.List;
 
 public class CompletedBooksFragment extends Fragment {
+
+    private BookshelfAdapter adapter;
+    private String username;
 
     @Nullable
     @Override
@@ -29,22 +31,19 @@ public class CompletedBooksFragment extends Fragment {
         });
 
         SharedPreferences prefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-        String username = prefs.getString("username", null);
+        username = prefs.getString("username", null);
 
-        if (username != null) {
-            AppDatabase db = AppDatabase.getInstance(requireContext());
-            new Thread(() -> {
-                List<Book> completedBooks = db.bookDao().getBooksByStatus(username, "COMPLETED");
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        BookshelfAdapter adapter = new BookshelfAdapter();
-                        rvCompleted.setAdapter(adapter);
-                        adapter.setBooks(completedBooks);
-                    });
-                }
-            }).start();
-        }
+        adapter = new BookshelfAdapter();
+        adapter.setShowAddTile(false); // this is a read-only list, no "Add to shelf" tile
+        adapter.setOnBookClickListener(book -> BookDetailSheet.show(this, book, this::loadBooks));
+        rvCompleted.setAdapter(adapter);
 
+        loadBooks();
         return view;
+    }
+
+    private void loadBooks() {
+        if (username == null) return;
+        DbTask.query(this, db -> db.bookDao().getCompleted(username), books -> adapter.setBooks(books));
     }
 }

@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +32,13 @@ public class BookshelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
     public void setOnBookClickListener(OnBookClickListener listener) {
         this.onBookClickListener = listener;
+    }
+
+    private boolean showAddTile = true;
+
+    public void setShowAddTile(boolean show) {
+        this.showAddTile = show;
+        notifyDataSetChanged();
     }
 
     public void setBooks(List<Book> books) {
@@ -66,25 +72,9 @@ public class BookshelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         if (getItemViewType(position) == VIEW_TYPE_BOOK) {
             Book book = books.get(position);
             BookViewHolder bookHolder = (BookViewHolder) holder;
-            if (book.coverResource != null) {
-                if (book.coverResource.startsWith("http")) {
-                    Glide.with(holder.itemView.getContext())
-                            .load(book.coverResource)
-                            .placeholder(R.drawable.bg_cover_placeholder)
-                            .error(R.drawable.bg_cover_placeholder)
-                            .into(bookHolder.ivCover);
-                } else {
-                    int resId = holder.itemView.getContext().getResources().getIdentifier(book.coverResource, "drawable", holder.itemView.getContext().getPackageName());
-                    if (resId != 0) {
-                        bookHolder.ivCover.setImageResource(resId);
-                    } else {
-                        bookHolder.ivCover.setImageResource(R.drawable.bg_cover_placeholder);
-                    }
-                }
-            } else {
-                bookHolder.ivCover.setImageResource(R.drawable.bg_cover_placeholder);
-            }
-            
+            CoverLoader.load(bookHolder.ivCover, book.coverResource);
+            bookHolder.ivCover.setContentDescription(book.title);
+
             bookHolder.itemView.setOnClickListener(v -> {
                 if (onBookClickListener != null) {
                     onBookClickListener.onBookClick(book);
@@ -102,7 +92,7 @@ public class BookshelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
 
     @Override
     public int getItemCount() {
-        return books.size() + 1;
+        return books.size() + (showAddTile ? 1 : 0);
     }
 
     static class BookViewHolder extends RecyclerView.ViewHolder {

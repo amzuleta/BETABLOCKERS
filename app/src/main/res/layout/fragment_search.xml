@@ -91,6 +91,32 @@
                 app:indicatorColor="@color/accent_teal"
                 android:indeterminate="true"/>
 
+            <!-- Status line: "No books found", connection errors, hints -->
+            <TextView
+                android:id="@+id/tv_search_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginStart="26dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="26dp"
+                android:gravity="center"
+                android:textColor="@color/text_on_dark_secondary"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone"
+                tools:text="No books found"
+                tools:visibility="visible"/>
+
+            <!-- Shown on the Clubs tab so users can start their own club -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_search_create_club"
+                style="@style/BookMarked.TealButton"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:text="@string/create_club"
+                android:visibility="gone"
+                tools:visibility="visible"/>
+
             <androidx.recyclerview.widget.RecyclerView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

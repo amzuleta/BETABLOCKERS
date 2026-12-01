@@ -7,19 +7,41 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import com.bumptech.glide.Glide;
+import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
-import androidx.recyclerview.widget.RecyclerView;
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ProfileFragment extends Fragment {
+
+    private String username;
+    private TextView tvStreak, tvGoalTitle, tvBooksRead;
+    private View layoutStreak;
+    private LinearProgressIndicator progressGoal;
+    private RecyclerView rvCompleted, rvAchievements;
+
+    private static class ProfileData {
+        int streak;
+        GoalCheck.Progress goal;
+        List<Book> completed;
+        List<Achievement> achievements;
+    }
+    static class Stats {
+        int booksCompleted;
+        int streak;
+        int clubsJoined;
+        int clubsCreated;
+        int comments;
+        boolean goalReached;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -29,100 +51,134 @@ public class ProfileFragment extends Fragment {
         MaterialButton btnLogout = view.findViewById(R.id.btn_logout);
 
         SharedPreferences prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-        String username = prefs.getString("username", "My Profile");
+        username = prefs.getString("username", null);
+        tvHeader.setText(username != null ? username : getString(R.string.my_profile));
 
-        if (tvHeader != null) {
-            tvHeader.setText(username);
-        }
+        tvStreak = view.findViewById(R.id.tv_profile_streak);
+        layoutStreak = (View) tvStreak.getParent();
+        tvGoalTitle = view.findViewById(R.id.tv_profile_goal_title);
+        progressGoal = view.findViewById(R.id.progress_profile_goal);
+        tvBooksRead = view.findViewById(R.id.tv_profile_books_read);
+        rvCompleted = view.findViewById(R.id.rv_profile_completed);
+        rvAchievements = view.findViewById(R.id.rv_profile_achievements);
 
-        TextView tvStreak = view.findViewById(R.id.tv_profile_streak);
-        View layoutStreak = (View) tvStreak.getParent();
+        // Tapping the goal card opens the same set-goal dialog as Home.
+        ((View) tvGoalTitle.getParent()).setOnClickListener(v -> GoalCheck.showDialog(this, username, this::loadData));
 
-        TextView tvGoalTitle = view.findViewById(R.id.tv_profile_goal_title);
-        LinearProgressIndicator progressGoal = view.findViewById(R.id.progress_profile_goal);
-        TextView tvBooksRead = view.findViewById(R.id.tv_profile_books_read);
-        RecyclerView rvCompleted = view.findViewById(R.id.rv_profile_completed);
-        RecyclerView rvAchievements = view.findViewById(R.id.rv_profile_achievements);
-        
-        AppDatabase db = AppDatabase.getInstance(getContext());
-        new Thread(() -> {
-            User user = db.userDao().findByUsername(username);
-            List<Book> completedBooks = db.bookDao().getBooksByStatus(username, "COMPLETED");
-            int commentCount = db.clubDao().getCommentCountByUser(username);
-            
-            List<Achievement> achievements = new ArrayList<>();
-            if (completedBooks.size() >= 1) {
-                achievements.add(new Achievement("First book completed!", "You've finished your first book on BookMarked.", R.drawable.ic_trophy));
-            }
-            if (completedBooks.size() >= 5) {
-                achievements.add(new Achievement("5 books read!", "Way to go! You've read 5 books.", R.drawable.ic_trophy));
-            }
-            // For demo purposes, we'll assume they joined a club if they have any comments or we can just mock it for now
-            // In a real app, we'd have a UserClubs table.
-            if (commentCount > 0) {
-                achievements.add(new Achievement("Joined my first book club!", "Welcome to the community!", R.drawable.ic_group));
-                achievements.add(new Achievement("Posted in a discussion!", "Shared your first thoughts with your club.", R.drawable.ic_group));
-            }
+        btnLogout.setOnClickListener(v -> {
+            prefs.edit().clear().apply();
+            Toast.makeText(getActivity(), "Logged out", Toast.LENGTH_SHORT).show();
 
-            if (getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    if (user != null && user.streak > 0) {
-                        layoutStreak.setVisibility(View.VISIBLE);
-                        tvStreak.setText(String.valueOf(user.streak));
-                    } else {
-                        layoutStreak.setVisibility(View.GONE);
-                    }
-
-                    if (user != null && user.readingGoal > 0) {
-                        tvGoalTitle.setText(getString(R.string.reading_goal, user.readingGoal));
-                        progressGoal.setMax(user.readingGoal);
-                        progressGoal.setProgress(completedBooks.size());
-                        tvBooksRead.setText(getString(R.string.books_read, completedBooks.size()));
-                    } else {
-                        tvGoalTitle.setText(R.string.no_reading_goal);
-                        progressGoal.setVisibility(View.GONE);
-                        tvBooksRead.setVisibility(View.GONE);
-                    }
-
-                    rvCompleted.setAdapter(new CompletedBooksAdapter(completedBooks));
-                    rvAchievements.setAdapter(new AchievementsAdapter(achievements));
-                });
-            }
-        }).start();
-
-        if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> {
-                prefs.edit().clear().apply();
-                Toast.makeText(getActivity(), "Logged out", Toast.LENGTH_SHORT).show();
-                
-                Intent intent = new Intent(getActivity(), WelcomeActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-            });
-        }
+            Intent intent = new Intent(getActivity(), WelcomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
 
         View btnSeeAll = view.findViewById(R.id.btn_profile_see_all_completed);
-        if (btnSeeAll != null) {
-            btnSeeAll.setOnClickListener(v -> {
-                if (getActivity() != null) {
-                    getActivity().getSupportFragmentManager().beginTransaction()
-                            .replace(R.id.fragment_container, new CompletedBooksFragment())
-                            .addToBackStack(null)
-                            .commit();
-                }
-            });
-        }
+        btnSeeAll.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                getActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, new CompletedBooksFragment())
+                        .addToBackStack(null)
+                        .commit();
+            }
+        });
 
+        loadData();
         return view;
     }
 
+    private void loadData() {
+        if (username == null) return;
+        DbTask.query(this, db -> {
+            ProfileData d = new ProfileData();
+            d.streak = StreakManager.currentStreak(db.userDao().findByUsername(username), StreakManager.today());
+            d.goal = GoalCheck.load(db, username);
+            d.completed = db.bookDao().getCompleted(username);
+
+            Stats s = new Stats();
+            s.booksCompleted = d.completed.size();
+            s.streak = d.streak;
+            s.clubsJoined = db.clubDao().getClubIdsForUser(username).size();
+            s.clubsCreated = db.clubDao().countClubsCreatedBy(username);
+            s.comments = db.clubDao().getCommentCountByUser(username);
+            s.goalReached = d.goal.goal > 0 && d.goal.read >= d.goal.goal;
+            d.achievements = buildAchievements(s);
+            return d;
+        }, this::bind);
+    }
+
+    private void bind(ProfileData d) {
+        if (d.streak > 0) {
+            layoutStreak.setVisibility(View.VISIBLE);
+            tvStreak.setText(String.valueOf(d.streak));
+        } else {
+            layoutStreak.setVisibility(View.GONE);
+        }
+
+        if (d.goal.goal > 0) {
+            tvGoalTitle.setText(getString(R.string.reading_goal, d.goal.goal));
+            progressGoal.setVisibility(View.VISIBLE);
+            progressGoal.setMax(d.goal.goal);
+            progressGoal.setProgress(Math.min(d.goal.read, d.goal.goal));
+            tvBooksRead.setVisibility(View.VISIBLE);
+            tvBooksRead.setText(GoalCheck.describe(this, d.goal));
+        } else {
+            tvGoalTitle.setText(R.string.no_reading_goal);
+            progressGoal.setVisibility(View.GONE);
+            tvBooksRead.setVisibility(View.VISIBLE);
+            tvBooksRead.setText(R.string.set_goal_action);
+        }
+
+        rvCompleted.setAdapter(new CompletedBooksAdapter(d.completed,
+                book -> BookDetailSheet.show(this, book, this::loadData)));
+        rvAchievements.setAdapter(new AchievementsAdapter(d.achievements));
+    }
+
+    static List<Achievement> buildAchievements(Stats s) {
+        List<Achievement> list = new ArrayList<>();
+        if (s.booksCompleted >= 1) {
+            list.add(new Achievement("First book completed!", "You've finished your first book on BookMarked.", R.drawable.ic_trophy, true));
+        }
+        if (s.booksCompleted >= 5) {
+            list.add(new Achievement("5 books read!", "Way to go! You've read 5 books.", R.drawable.ic_trophy, true));
+        }
+        if (s.booksCompleted >= 10) {
+            list.add(new Achievement("10 books read!", "Double digits! You've read " + s.booksCompleted + " books.", R.drawable.ic_trophy, true));
+        }
+        if (s.streak >= 7) {
+            list.add(new Achievement("7-day streak!", "You've read " + s.streak + " days in a row.", R.drawable.ic_trophy, true));
+        } else if (s.streak >= 3) {
+            list.add(new Achievement("3-day streak!", "You've read " + s.streak + " days in a row.", R.drawable.ic_trophy, true));
+        }
+        if (s.goalReached) {
+            list.add(new Achievement("Goal crushed!", "You reached your reading goal.", R.drawable.ic_trophy, true));
+        }
+        if (s.clubsJoined > 0) {
+            list.add(new Achievement("Joined my first book club!", "Welcome to the community!", R.drawable.ic_group, true));
+        }
+        if (s.clubsCreated > 0) {
+            list.add(new Achievement("Club founder!", "You started your own book club.", R.drawable.ic_group, true));
+        }
+        if (s.comments > 0) {
+            list.add(new Achievement("Posted in a discussion!", "Shared your first thoughts with your club.", R.drawable.ic_group, true));
+        }
+        if (list.isEmpty()) {
+            list.add(new Achievement("No achievements yet", "Finish a book or join a club to earn your first one.", R.drawable.ic_trophy, false));
+        }
+        return list;
+    }
+
     static class Achievement {
-        String title, subtitle;
-        int iconRes;
-        Achievement(String title, String subtitle, int iconRes) {
+        final String title, subtitle;
+        final int iconRes;
+        final boolean earned;
+
+        Achievement(String title, String subtitle, int iconRes, boolean earned) {
             this.title = title;
             this.subtitle = subtitle;
             this.iconRes = iconRes;
+            this.earned = earned;
         }
     }
 
@@ -143,6 +199,7 @@ public class ProfileFragment extends Fragment {
             holder.tvTitle.setText(a.title);
             holder.tvSubtitle.setText(a.subtitle);
             holder.ivIcon.setImageResource(a.iconRes);
+            holder.itemView.setAlpha(a.earned ? 1f : 0.6f); // dim the "not earned yet" hint
         }
 
         @Override
@@ -150,7 +207,7 @@ public class ProfileFragment extends Fragment {
 
         static class ViewHolder extends RecyclerView.ViewHolder {
             TextView tvTitle, tvSubtitle;
-            android.widget.ImageView ivIcon;
+            ImageView ivIcon;
             ViewHolder(View v) {
                 super(v);
                 tvTitle = v.findViewById(R.id.tv_achievement_title);
@@ -160,10 +217,18 @@ public class ProfileFragment extends Fragment {
         }
     }
 
+    interface OnBookClick {
+        void onBookClick(Book book);
+    }
+
     static class CompletedBooksAdapter extends RecyclerView.Adapter<CompletedBooksAdapter.ViewHolder> {
         private final List<Book> books;
+        private final OnBookClick onBookClick;
 
-        CompletedBooksAdapter(List<Book> books) { this.books = books; }
+        CompletedBooksAdapter(List<Book> books, OnBookClick onBookClick) {
+            this.books = books;
+            this.onBookClick = onBookClick;
+        }
 
         @NonNull
         @Override
@@ -175,27 +240,16 @@ public class ProfileFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             Book book = books.get(position);
-            if (book.coverResource != null) {
-                if (book.coverResource.startsWith("http")) {
-                    Glide.with(holder.itemView.getContext())
-                            .load(book.coverResource)
-                            .placeholder(R.drawable.bg_cover_placeholder)
-                            .error(R.drawable.bg_cover_placeholder)
-                            .into(holder.ivCover);
-                } else {
-                    int resId = holder.itemView.getContext().getResources().getIdentifier(book.coverResource, "drawable", holder.itemView.getContext().getPackageName());
-                    holder.ivCover.setImageResource(resId != 0 ? resId : R.drawable.bg_cover_placeholder);
-                }
-            } else {
-                holder.ivCover.setImageResource(R.drawable.bg_cover_placeholder);
-            }
+            CoverLoader.load(holder.ivCover, book.coverResource);
+            holder.ivCover.setContentDescription(book.title);
+            holder.ivCover.setOnClickListener(v -> onBookClick.onBookClick(book));
         }
 
         @Override
         public int getItemCount() { return books.size(); }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
-            android.widget.ImageView ivCover;
+            ImageView ivCover;
             ViewHolder(View v) {
                 super(v);
                 ivCover = v.findViewById(R.id.iv_completed_cover);

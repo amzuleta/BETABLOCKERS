@@ -5,7 +5,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {User.class, Book.class, Club.class, Comment.class}, version = 7)
+@Database(entities = {User.class, Book.class, Club.class, Comment.class, Membership.class}, version = 8)
 public abstract class AppDatabase extends RoomDatabase {
     private static AppDatabase instance;
 
@@ -18,7 +18,6 @@ public abstract class AppDatabase extends RoomDatabase {
             instance = Room.databaseBuilder(context.getApplicationContext(),
                             AppDatabase.class, "bookmarked_db")
                     .fallbackToDestructiveMigration()
-                    .allowMainThreadQueries() // Note: For a real app, use background threads. For this checkpoint, main thread is simpler to implement.
                     .build();
         }
         return instance;

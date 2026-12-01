@@ -25,7 +25,7 @@ public class LoginActivity extends AppCompatActivity {
 
         btnLogin.setOnClickListener(v -> {
             String username = etUsername.getText().toString().trim();
-            String password = etPassword.getText().toString().trim();
+            String password = etPassword.getText().toString();
 
             if (username.isEmpty()) {
                 etUsername.setError("Username is required");
@@ -36,24 +36,24 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            AppDatabase db = AppDatabase.getInstance(this);
-            User user = db.userDao().login(username, password);
+            btnLogin.setEnabled(false);
+            DbTask.query(this, db -> db.userDao().login(username, password), user -> {
+                btnLogin.setEnabled(true);
+                if (user != null) {
+                    SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
+                    prefs.edit().clear().putString("username", user.username).apply();
 
-            if (user != null) {
-                // Save session
-                SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
-                prefs.edit().clear().putString("username", username).apply();
+                    Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
 
-                Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-            } else {
-                Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
-                etUsername.setError("Check credentials");
-                etPassword.setError("Check credentials");
-            }
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                } else {
+                    Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
+                    etUsername.setError("Check credentials");
+                    etPassword.setError("Check credentials");
+                }
+            });
         });
     }
 }

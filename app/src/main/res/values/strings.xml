@@ -86,4 +86,77 @@
     <string name="add">Add</string>
     <string name="leave_club">Leave Club</string>
     <string name="club_reading_format">%1$s - %2$s</string>
+
+    <!-- general -->
+    <string name="save">Save</string>
+    <string name="create">Create</string>
+    <string name="remove">Remove</string>
+    <string name="leave">Leave</string>
+    <string name="required">Required</string>
+
+    <!-- book detail sheet -->
+    <string name="shelf">Shelf</string>
+    <string name="progress">Progress</string>
+    <string name="page">Page</string>
+    <string name="of">of</string>
+    <string name="zero">0</string>
+    <string name="question_mark">\?</string>
+    <string name="percent_read">%1$d%% read</string>
+    <string name="enter_total_pages">Enter the total pages to track progress</string>
+    <string name="page_too_high">Can\'t be more than %1$d</string>
+    <string name="remove_from_shelf">Remove from shelf</string>
+    <string name="remove_confirm">Remove \"%1$s\" from your shelves?</string>
+    <string name="moved_to">Moved to %1$s</string>
+    <string name="added_to">Added to %1$s</string>
+    <string name="already_on_shelf">Already on your %1$s shelf</string>
+
+    <!-- home progress -->
+    <string name="page_of_total">Page %1$d of %2$d</string>
+    <string name="tap_to_log_progress">Tap to log your progress</string>
+    <plurals name="other_books_in_progress">
+        <item quantity="one">+%1$d other book in progress</item>
+        <item quantity="other">+%1$d other books in progress</item>
+    </plurals>
+
+    <!-- reading goal -->
+    <string name="books_read_of_goal">%1$d of %2$d books read</string>
+    <string name="goal_complete">Goal complete!</string>
+    <string name="goal_reached">You hit your reading goal! 🎉</string>
+    <string name="deadline_passed">Deadline passed</string>
+    <string name="clear_goal">Clear goal</string>
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+
+    <!-- search -->
+    <string name="search_error">Couldn\'t reach Open Library. Check your connection and try again.</string>
+    <string name="no_books_found">No books found. Try a different title or author.</string>
+    <string name="search_suggestions">Some fantasy picks to start. Search by title or author to find more.</string>
+    <string name="no_clubs_found">No clubs match that search.</string>
+    <string name="open_club">Open Club</string>
+    <string name="joined_club">Joined %1$s</string>
+    <plurals name="member_count_plural">
+        <item quantity="one">%1$d Member</item>
+        <item quantity="other">%1$d Members</item>
+    </plurals>
+
+    <!-- clubs -->
+    <string name="no_clubs_yet_short">You haven\'t joined any book clubs yet!</string>
+    <string name="find_book_clubs">Find Book Clubs</string>
+    <string name="club_options">Club options</string>
+    <string name="create_club">Create Club</string>
+    <string name="club_name">Club name</string>
+    <string name="club_book_title">Book you\'re reading</string>
+    <string name="club_book_author">Author</string>
+    <string name="club_chapter_hint">Current chapter (optional)</string>
+    <string name="club_created">Created %1$s</string>
+    <string name="switch_to_club">Switch to %1$s</string>
+    <string name="update_chapter">Update current chapter</string>
+    <string name="leave_club_confirm">Leave %1$s? The club stays open for its other members, and you can rejoin from Search.</string>
+    <string name="left_club">Left %1$s</string>
+    <plurals name="club_subtitle_plural">
+        <item quantity="one">%1$d member · currently reading</item>
+        <item quantity="other">%1$d members · currently reading</item>
+    </plurals>
 </resources>

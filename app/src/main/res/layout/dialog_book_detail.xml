@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom sheet shown when a book on the shelf (or the Home "Currently Reading" card) is tapped. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/navy_card">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/iv_detail_cover"
+                android:layout_width="@dimen/cover_width_medium"
+                android:layout_height="@dimen/cover_height_medium"
+                android:contentDescription="@string/book_cover_description"
+                android:scaleType="centerCrop"
+                android:src="@drawable/bg_cover_placeholder"
+                app:shapeAppearanceOverlay="@style/BookMarked.CoverShape" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_detail_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_on_dark"
+                    android:textSize="@dimen/text_section"
+                    android:textStyle="bold"
+                    tools:text="Dune" />
+
+                <TextView
+                    android:id="@+id/tv_detail_author"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_on_dark_secondary"
+                    android:textSize="14sp"
+                    tools:text="Frank Herbert" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/BookMarked.SectionTitle"
+            android:layout_marginTop="24dp"
+            android:text="@string/shelf" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggle_detail_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_reading"
+                style="@style/BookMarked.ToggleButton"
+                android:layout_marginEnd="6dp"
+                android:text="@string/tab_reading"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_want"
+                style="@style/BookMarked.ToggleButton"
+                android:layout_marginEnd="6dp"
+                android:text="@string/tab_want_to_read"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_completed"
+                style="@style/BookMarked.ToggleButton"
+                android:layout_marginEnd="6dp"
+                android:text="@string/tab_completed"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_dnf"
+                style="@style/BookMarked.ToggleButton"
+                android:text="@string/tab_dnf"
+                android:textSize="12sp" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <TextView
+            style="@style/BookMarked.SectionTitle"
+            android:layout_marginTop="24dp"
+            android:text="@string/progress" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/page"
+                android:textColor="@color/text_on_dark"
+                android:textSize="@dimen/text_body" />
+
+            <EditText
+                android:id="@+id/et_detail_current_page"
+                style="@style/BookMarked.Input"
+                android:layout_width="80dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:autofillHints=""
+                android:gravity="center"
+                android:hint="@string/zero"
+                android:inputType="number" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/of"
+                android:textColor="@color/text_on_dark"
+                android:textSize="@dimen/text_body" />
+
+            <EditText
+                android:id="@+id/et_detail_total_pages"
+                style="@style/BookMarked.Input"
+                android:layout_width="80dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:autofillHints=""
+                android:gravity="center"
+                android:hint="@string/question_mark"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_detail"
+            style="@style/BookMarked.Progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:max="100"
+            tools:progress="40" />
+
+        <TextView
+            android:id="@+id/tv_detail_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/text_on_dark"
+            android:textSize="@dimen/text_small"
+            tools:text="40% read" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_remove"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/remove_from_shelf"
+                android:textAllCaps="false"
+                android:textColor="@color/text_on_dark_secondary" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_detail_save"
+                style="@style/BookMarked.TealButton"
+                android:text="@string/save"
+                app:icon="@null" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -12,6 +12,8 @@ import com.google.android.material.button.MaterialButton;
 
 public class SignupActivity extends AppCompatActivity {
 
+    private static final int MIN_PASSWORD_LENGTH = 6;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -29,8 +31,8 @@ public class SignupActivity extends AppCompatActivity {
         btnSignup.setOnClickListener(v -> {
             String username = etUsername.getText().toString().trim();
             String email = etEmail.getText().toString().trim();
-            String password = etPassword.getText().toString().trim();
-            String confirmPassword = etConfirmPassword.getText().toString().trim();
+            String password = etPassword.getText().toString();
+            String confirmPassword = etConfirmPassword.getText().toString();
 
             boolean hasError = false;
 
@@ -42,13 +44,16 @@ public class SignupActivity extends AppCompatActivity {
             if (email.isEmpty()) {
                 etEmail.setError("Email is required");
                 hasError = true;
-            } else if (!email.contains("@")) {
+            } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 etEmail.setError("Please enter a valid email address");
                 hasError = true;
             }
 
             if (password.isEmpty()) {
                 etPassword.setError("Password is required");
+                hasError = true;
+            } else if (password.length() < MIN_PASSWORD_LENGTH) {
+                etPassword.setError("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
                 hasError = true;
             }
 
@@ -59,24 +64,27 @@ public class SignupActivity extends AppCompatActivity {
 
             if (hasError) return;
 
-            AppDatabase db = AppDatabase.getInstance(this);
-            if (db.userDao().findByUsername(username) != null) {
-                etUsername.setError("Username already exists");
-                return;
-            }
+            btnSignup.setEnabled(false);
+            // Returns true if the account was created, false if the username is taken.
+            DbTask.query(this, db -> {
+                if (db.userDao().findByUsername(username) != null) return false;
+                db.userDao().insert(new User(username, email, password));
+                return true;
+            }, created -> {
+                btnSignup.setEnabled(true);
+                if (!created) {
+                    etUsername.setError("Username already exists");
+                    return;
+                }
+                SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
+                prefs.edit().clear().putString("username", username).apply();
 
-            User newUser = new User(username, email, password);
-            db.userDao().insert(newUser);
+                Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
 
-            // Save session
-            SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
-            prefs.edit().clear().putString("username", username).apply();
-
-            Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
-
-            Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+                Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            });
         });
     }
 }

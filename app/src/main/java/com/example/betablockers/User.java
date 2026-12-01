@@ -12,8 +12,10 @@ public class User {
     public String email;
     public String password;
     public int readingGoal;
-    public String goalDeadline;
+    public long goalSetAt;
+    public long goalDeadline;
     public int streak;
+    public long lastReadDay;
 
     public User(String username, String email, String password) {
         this.username = username;

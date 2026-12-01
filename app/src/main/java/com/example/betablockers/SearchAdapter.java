@@ -7,10 +7,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder> {
 
@@ -26,11 +28,21 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
     public interface OnJoinClubListener {
         void onJoinClub(Club club);
     }
+    public interface OnOpenClubListener {
+        void onOpenClub(Club club);
+    }
 
     private OnJoinClubListener onJoinClubListener;
+    private OnOpenClubListener onOpenClubListener;
+    private Map<Integer, Integer> memberCounts = Collections.emptyMap();
+    private Set<Integer> joinedClubIds = Collections.emptySet();
 
     public void setOnJoinClubListener(OnJoinClubListener listener) {
         this.onJoinClubListener = listener;
+    }
+
+    public void setOnOpenClubListener(OnOpenClubListener listener) {
+        this.onOpenClubListener = listener;
     }
 
     public void setBooks(List<Book> books) {
@@ -39,8 +51,10 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
         notifyDataSetChanged();
     }
 
-    public void setClubs(List<Club> clubs) {
+    public void setClubs(List<Club> clubs, Map<Integer, Integer> memberCounts, Set<Integer> joinedClubIds) {
         this.clubs = clubs;
+        this.memberCounts = memberCounts;
+        this.joinedClubIds = joinedClubIds;
         this.isShowingClubs = true;
         notifyDataSetChanged();
     }
@@ -68,7 +82,10 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
             Club club = clubs.get(position);
             holder.tvTitle.setText(club.name);
             if (holder.tvSubtitle != null) {
-                holder.tvSubtitle.setText(holder.itemView.getContext().getString(R.string.members_count, club.memberCount));
+                Integer count = memberCounts.get(club.id);
+                int members = count != null ? count : 0;
+                holder.tvSubtitle.setText(holder.itemView.getResources()
+                        .getQuantityString(R.plurals.member_count_plural, members, members));
             }
             if (holder.tvBookTitle != null) {
                 holder.tvBookTitle.setText(club.currentlyReadingTitle);
@@ -77,11 +94,14 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
                 holder.tvBookAuthor.setText(club.currentlyReadingAuthor);
             }
 
-            int resId = holder.itemView.getContext().getResources().getIdentifier(club.currentlyReadingCover, "drawable", holder.itemView.getContext().getPackageName());
-            holder.ivCover.setImageResource(resId != 0 ? resId : R.drawable.bg_cover_placeholder);
+            CoverLoader.load(holder.ivCover, club.currentlyReadingCover);
 
+            boolean joined = joinedClubIds.contains(club.id);
+            holder.btnAdd.setText(joined ? R.string.open_club : R.string.join_club);
             holder.btnAdd.setOnClickListener(v -> {
-                if (onJoinClubListener != null) {
+                if (joined) {
+                    if (onOpenClubListener != null) onOpenClubListener.onOpenClub(club);
+                } else if (onJoinClubListener != null) {
                     onJoinClubListener.onJoinClub(club);
                 }
             });
@@ -93,24 +113,7 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
             }
             holder.btnAdd.setText(R.string.add);
 
-            if (book.coverResource != null) {
-                if (book.coverResource.startsWith("http")) {
-                    Glide.with(holder.itemView.getContext())
-                            .load(book.coverResource)
-                            .placeholder(R.drawable.bg_cover_placeholder)
-                            .error(R.drawable.bg_cover_placeholder)
-                            .into(holder.ivCover);
-                } else {
-                    int resId = holder.itemView.getContext().getResources().getIdentifier(book.coverResource, "drawable", holder.itemView.getContext().getPackageName());
-                    if (resId != 0) {
-                        holder.ivCover.setImageResource(resId);
-                    } else {
-                        holder.ivCover.setImageResource(R.drawable.bg_cover_placeholder);
-                    }
-                }
-            } else {
-                holder.ivCover.setImageResource(R.drawable.bg_cover_placeholder);
-            }
+            CoverLoader.load(holder.ivCover, book.coverResource);
 
             holder.btnAdd.setOnClickListener(v -> {
                 if (onAddClickListener != null) {
@@ -134,16 +137,16 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
             super(itemView);
             ivCover = itemView.findViewById(R.id.iv_search_book_cover);
             if (ivCover == null) ivCover = itemView.findViewById(R.id.iv_search_club_cover);
-            
+
             tvTitle = itemView.findViewById(R.id.tv_search_book_title);
             if (tvTitle == null) tvTitle = itemView.findViewById(R.id.tv_search_club_name);
-            
+
             tvAuthor = itemView.findViewById(R.id.tv_search_book_author);
-            
+
             tvSubtitle = itemView.findViewById(R.id.tv_search_club_members);
             tvBookTitle = itemView.findViewById(R.id.tv_search_club_book_title);
             tvBookAuthor = itemView.findViewById(R.id.tv_search_club_book_author);
-            
+
             btnAdd = itemView.findViewById(R.id.btn_search_add_to_shelf);
             if (btnAdd == null) btnAdd = itemView.findViewById(R.id.btn_search_join_club);
         }
